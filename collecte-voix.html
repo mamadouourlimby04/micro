@@ -11,48 +11,59 @@
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/ndaygu-plateau.css">
 <style>
-  main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 18px 16px 28px; display: flex; flex-direction: column; }
-  h1 { font: 400 32px/1.1 var(--titre); margin: 6px 0 12px; }
-  p { margin: 0 0 12px; }
-  .etape { display: none; flex: 1; flex-direction: column; }
+  main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; width: 100%; max-width: 560px; margin: 0 auto; padding: 10px 16px 10px; display: flex; flex-direction: column; }
+  h1 { font: 400 25px/1.1 var(--titre); margin: 2px 0 8px; }
+  p { margin: 0 0 8px; font-size: 15.5px; line-height: 1.4; }
+  .etape { display: none; flex: 1; min-height: 0; flex-direction: column; }
   .etape.active { display: flex; }
-  .petit { font-size: 0.9rem; color: var(--doux); }
-  .conditions { background: var(--carte); border: 1px solid var(--ligne); border-radius: 22px; padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--ombre); }
+  .petit { font-size: 0.85rem; color: var(--doux); }
+  .conditions { background: var(--carte); border: 1px solid var(--ligne); border-radius: 18px; padding: 10px 14px 10px 10px; margin-bottom: 10px; box-shadow: var(--ombre); }
   .conditions ul { margin: 0; padding-left: 20px; }
-  .conditions li { margin-bottom: 8px; }
-  label.accord { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; background: var(--fond2); border: 1px solid var(--ligne); border-radius: 18px; margin-bottom: 16px; cursor: pointer; }
-  label.accord input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--rouille); }
-  button { font: inherit; font-weight: 700; color: inherit; border: none; border-radius: 99px; padding: 16px; cursor: pointer; width: 100%; touch-action: manipulation; transition: transform .18s var(--glisse), background-color .25s, border-color .25s; }
+  .conditions li { margin-bottom: 4px; font-size: 14.5px; line-height: 1.35; }
+  .conditions li:last-child { margin-bottom: 0; }
+  label.accord { display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: var(--fond2); border: 1px solid var(--ligne); border-radius: 16px; margin-bottom: 10px; cursor: pointer; font-size: 15.5px; line-height: 1.3; }
+  label.accord input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--rouille); }
+  button { font: inherit; font-weight: 700; color: inherit; border: none; border-radius: 99px; padding: 13px; cursor: pointer; width: 100%; touch-action: manipulation; transition: transform .18s var(--glisse), background-color .25s, border-color .25s; }
   button:active { transform: scale(.97); }
   button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-  .principal { background: var(--rouille); color: #fff; font-size: 1.1rem; box-shadow: 0 8px 18px -10px rgba(143,63,18,.9); }
-  .secondaire { background: var(--carte); color: var(--encre); border: 1.5px solid var(--ligne); margin-top: 10px; }
-  .langues { display: flex; flex-direction: column; gap: 12px; }
-  .langues button { background: var(--carte); color: var(--encre); border: 1.5px solid var(--ligne); border-radius: 22px; font-size: 1.3rem; padding: 20px 22px; text-align: left; box-shadow: var(--ombre); }
-  .langues button span { display: block; font-size: 0.9rem; font-weight: 400; color: var(--doux); }
+  .principal { background: var(--rouille); color: #fff; font-size: 1.05rem; box-shadow: 0 8px 18px -10px rgba(143,63,18,.9); }
+  .secondaire { background: var(--carte); color: var(--encre); border: 1.5px solid var(--ligne); margin-top: 8px; }
+  .langues { display: flex; flex-direction: column; gap: 10px; }
+  .langues button { background: var(--carte); color: var(--encre); border: 1.5px solid var(--ligne); border-radius: 18px; font-size: 1.15rem; padding: 13px 18px; text-align: left; box-shadow: var(--ombre); }
+  .langues button span { display: block; font-size: 0.85rem; font-weight: 400; color: var(--doux); }
   .langues button:active, .langues button:hover { border-color: var(--rouille); background: #fbeee3; }
   .centre { text-align: center; }
-  .micro { width: 150px; height: 150px; border-radius: 50%; margin: 18px auto; display: flex; align-items: center; justify-content: center;
+  .micro { width: 112px; height: 112px; border-radius: 50%; margin: 8px auto; display: flex; align-items: center; justify-content: center;
     background: var(--rouille); color: #fff; padding: 0; box-shadow: 0 10px 24px -8px rgba(143,63,18,.7); }
-  .micro svg { width: 64px; height: 64px; }
+  .micro svg { width: 50px; height: 50px; }
   .micro.enregistre { background: var(--rouge); box-shadow: 0 0 0 0 rgba(179,38,30,.5); animation: pulse 1.6s infinite; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(179,38,30,.5); } 70% { box-shadow: 0 0 0 22px rgba(179,38,30,0); } 100% { box-shadow: 0 0 0 0 rgba(179,38,30,0); } }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(179,38,30,.5); } 70% { box-shadow: 0 0 0 18px rgba(179,38,30,0); } 100% { box-shadow: 0 0 0 0 rgba(179,38,30,0); } }
   @media (prefers-reduced-motion: reduce) { .micro.enregistre { animation: none; } }
-  .chrono { font-size: 2rem; font-variant-numeric: tabular-nums; font-weight: 700; }
-  .niveau { height: 18px; background: var(--fond2); border: 1px solid var(--ligne); border-radius: 9px; overflow: hidden; margin: 12px 0 6px; }
+  .chrono { font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; font-weight: 700; }
+  #consigne { font-size: 15px; }
+  .niveau { height: 14px; background: var(--fond2); border: 1px solid var(--ligne); border-radius: 7px; overflow: hidden; margin: 8px 0 4px; }
   .niveau div { height: 100%; width: 0%; background: var(--vert); transition: width 60ms linear; }
   .niveau div.fort { background: var(--rouge); }
-  .conseil { min-height: 1.4em; font-size: 0.95rem; color: var(--doux); }
-  audio { width: 100%; margin: 12px 0; }
-  textarea { width: 100%; min-height: 150px; font: inherit; padding: 12px 14px; border-radius: 18px; border: 1.5px solid var(--ligne); background: var(--carte); color: var(--encre); resize: vertical; }
+  .conseil { min-height: 1.3em; font-size: 0.85rem; color: var(--doux); }
+  #relecture p { margin: 4px 0 0; }
+  audio { width: 100%; height: 44px; margin: 6px 0 8px; }
+  textarea { flex: 1; width: 100%; min-height: 90px; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 16px; border: 1.5px solid var(--ligne); background: var(--carte); color: var(--encre); resize: none; }
   textarea:focus { outline: none; border-color: var(--rouille); }
-  .barre { height: 10px; background: var(--fond2); border-radius: 5px; overflow: hidden; margin: 16px 0; }
+  .barre { height: 8px; background: var(--fond2); border-radius: 4px; overflow: hidden; margin: 10px 0; }
   .barre div { height: 100%; width: 0%; background: var(--rouille); transition: width .2s; }
-  .erreur { color: var(--rouge); font-weight: 700; }
-  .numero { font: 400 2.4rem/1.1 var(--titre); color: var(--rouille); margin: 6px 0 16px; }
-  .espace { flex: 1; }
-  .entete { display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; color: var(--doux); margin-bottom: 4px; }
-  .retour { background: none; width: auto; padding: 6px 0; color: var(--doux); font-size: 0.95rem; border-radius: 0; }
+  .erreur { color: var(--rouge); font-weight: 700; font-size: 15px; margin: 6px 0; }
+  .erreur:empty { display: none; }
+  .numero { font: 400 2rem/1.1 var(--titre); color: var(--rouille); margin: 4px 0 10px; }
+  .espace { flex: 1; min-height: 8px; }
+  .entete { display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: var(--doux); margin-bottom: 0; }
+  .retour { background: none; width: auto; padding: 4px 0; color: var(--doux); font-size: 0.9rem; border-radius: 0; }
+  @media (max-height: 640px) {
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    .conditions li { font-size: 13.5px; margin-bottom: 2px; }
+    .micro { width: 92px; height: 92px; margin: 4px auto; }
+    .micro svg { width: 42px; height: 42px; }
+    button { padding: 11px; }
+  }
 </style>
 </head>
 <body>
@@ -131,7 +142,7 @@
   <section class="etape" id="e-merci">
     <div class="espace"></div>
     <div class="centre">
-      <div style="font-size:4rem">🙏</div>
+      <div style="font-size:2.6rem;line-height:1.2">🙏</div>
       <h1>Merci beaucoup !</h1>
       <p>Votre histoire a bien été envoyée.</p>
       <p class="petit">Votre numéro anonyme :</p>
