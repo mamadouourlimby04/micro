@@ -605,7 +605,7 @@ function majStatutEnvoi() {
 async function chargerPhrases() {
   const cache = await stock.get("kv", "donnees");
   if (cache && cache.phrases) return cache;
-  const r = await fetch(URL_SCRIPT + "?c=" + encodeURIComponent(CODE));
+  const r = await fetch(URL_SCRIPT + "?code=" + encodeURIComponent(CODE));
   const j = await r.json();
   if (!j.ok) throw new Error(j.erreur || "Lien invalide");
   const d = { locuteur: j.nom, prefixe: j.prefixe, langue: j.langue, phrases: j.phrases };
