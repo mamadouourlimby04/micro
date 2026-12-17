@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+Adlam:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/ndaygu-plateau.css">
 <style>
   :root { --vert-clair:#e7f0ea; --orange:#a86414; --gris:var(--doux); }
@@ -106,6 +106,14 @@
   .fin-badge .ico { width: 40px; height: 40px; }
   .intro ol { color: var(--encre); }
   .intro ol li::marker { color: var(--rouille); font-weight: 700; }
+  .ecriture { display: flex; align-items: center; gap: 6px; margin: 4px 0 14px; font-size: 15px; color: var(--doux); }
+  .ecriture span { margin-right: 4px; }
+  .ecriture button { min-height: 38px; padding: 4px 16px; font-size: 15px; background: var(--carte); color: var(--encre); border: 1.5px solid var(--ligne); }
+  .ecriture button[aria-pressed="true"] { background: var(--rouille); border-color: var(--rouille); color: #fff; }
+  .ecriture button[lang="ff-Adlm"] { font-family: "Noto Sans Adlam", var(--texte); font-size: 17px; }
+  .adlam { direction: rtl; text-align: right; unicode-bidi: plaintext; font-family: "Noto Sans Adlam", var(--texte); }
+  .phrase.adlam { font-size: 30px; line-height: 1.65; font-weight: 600; }
+  textarea.adlam { font-size: 24px; }
 </style>
 </head>
 <body>
@@ -118,6 +126,11 @@
   <div class="barre"><div id="progres"></div></div>
   <div class="envoi" id="statutEnvoi"></div>
   <label style="display:block;margin:6px 0;font-size:15px"><input type="checkbox" id="chkAuto" checked> Envoi automatique vers Drive <span style="color:var(--gris)">(décochez si vous n'avez pas Internet)</span></label>
+  <div class="ecriture cache" id="choixEcriture" role="group" aria-label="Écriture des phrases">
+    <span>Écriture :</span>
+    <button type="button" data-ecriture="latin" aria-pressed="true">Latin</button>
+    <button type="button" data-ecriture="adlam" lang="ff-Adlm" aria-pressed="false">𞤀𞤣𞤤𞤢𞤥</button>
+  </div>
   <button class="btn-ok envoyer-maintenant cache" id="btnEnvoyerMaintenant">Envoyer maintenant</button>
 
   <!-- Écran d'accueil -->
@@ -511,6 +524,45 @@ async function reechantillonner(f32, tauxSrc) {
   }
 }
 
+
+/* ---------------- Écriture : latin ⇄ adlam (mêmes règles que « Transcription Latin ⇄ Adlam V15 ») ---------------- */
+const MAPPING = {"P":"𞤆","p":"𞤨","O":"𞤌","o":"𞤮","I":"𞤋","i":"𞤭","U":"𞤓","u":"𞤵","Y":"𞤒","y":"𞤴","T":"𞤚","t":"𞤼","R":"𞤈","r":"𞤪","E":"𞤉","e":"𞤫","W":"𞤏","w":"𞤱","Ñ":"𞤙","ñ":"𞤻","Ŋ":"𞤛","ŋ":"𞤽","L":"𞤂","l":"𞤤","K":"𞤑","k":"𞤳","J":"𞤔","j":"𞤶","H":"𞤖","h":"𞤸","G":"𞤘","g":"𞤺","F":"𞤊","f":"𞤬","D":"𞤁","d":"𞤣","S":"𞤅","s":"𞤧","A":"𞤀","a":"𞤢","Q":"𞤗","q":"𞤹","M":"𞤃","m":"𞤥","N":"𞤐","n":"𞤲","B":"𞤄","b":"𞤦","Ɓ":"𞤇","ɓ":"𞤩","C":"𞤕","c":"𞤷","Ƴ":"𞤎","ƴ":"𞤰","Ɗ":"𞤍","ɗ":"𞤯","X":"𞤝","x":"𞤿","V":"𞤜","v":"𞤾","Z":"𞤟","z":"𞥁","Ɲ":"𞤙","ɲ":"𞤻","ƝƝ":"𞤙𞥆","ɲɲ":"𞤻𞥆","Sh":"𞤡","SH":"𞤡","sh":"𞥃","Gb":"𞤞","GB":"𞤞","gb":"𞥀","Kp":"𞤠","KP":"𞤠","kp":"𞥂","PP":"𞤆𞥆","pp":"𞤨𞥆","OO":"𞤌𞥅","oo":"𞤮𞥅","II":"𞤋𞥅","ii":"𞤭𞥅","UU":"𞤓𞥅","uu":"𞤵𞥅","YY":"𞤒𞥆","yy":"𞤴𞥆","TT":"𞤚𞥆","tt":"𞤼𞥆","RR":"𞤈𞥆","rr":"𞤈𞥆","EE":"𞤉𞥅","ee":"𞤫𞥅","WW":"𞤏𞥆","ww":"𞤱𞥆","ÑÑ":"𞤙𞥆","ññ":"𞤻𞥆","ŊŊ":"𞤛𞥆","ŋŋ":"𞤽𞥆","LL":"𞤂𞥆","ll":"𞤤𞥆","KK":"𞤑𞥆","kk":"𞤳𞥆","JJ":"𞤔𞥆","jj":"𞤶𞥆","HH":"𞤖𞥆","hh":"𞤸𞥆","GG":"𞤘𞥆","gg":"𞤺𞥆","FF":"𞤊𞥆","ff":"𞤬𞥆","DD":"𞤁𞥆","dd":"𞤣𞥆","SS":"𞤅𞥆","ss":"𞤧𞥆","AA":"𞤀𞥄","aa":"𞤢𞥄","QQ":"𞤗𞥆","qq":"𞤹𞥆","MM":"𞤃𞥆","mm":"𞤥𞥆","NN":"𞤐𞥆","nn":"𞤲𞥆","BB":"𞤄𞥆","bb":"𞤦𞥆","ƁƁ":"𞤇𞥆","ɓɓ":"𞤩𞥆","CC":"𞤕𞥆","cc":"𞤷𞥆","ƳƳ":"𞤎𞥆","ƴƴ":"𞤰𞥆","ƊƊ":"𞤍𞥆","ɗɗ":"𞤯𞥆","0":"𞥐","1":"𞥑","2":"𞥒","3":"𞥓","4":"𞥔","5":"𞥕","6":"𞥖","7":"𞥗","8":"𞥘","9":"𞥙"," ":" ","(":")",")":"(","~":"~","≈":"≈",".":".","-":"-","≥":"≤","≤":"≥","×":"×",">":"<","^":"^","<":">","%":"%","?":"؟","±":"±","\"":"\"",";":"⁏",":":":","!":"!","*":"*","@":"@","#":"#","/":"\\","\\":"/","]":"[","[":"]","}":"{","{":"}","$":"$","£":"£","¥":"¥","Nd":"𞤁𞥋𞤲","nd":"𞤣𞥋𞤲","mb":"𞤦𞥋𞤲","Mb":"𞤄𞥋𞤲","nj":"𞤶𞥋𞤲","Nj":"𞤔𞥋𞤲","ng":"𞤺𞥋𞤲","Ng":"𞤘𞥋𞤲",",":"⹁","kh":"𞤿","Kh":"𞤝","KH":"𞤝","ص":"𞤧𞥈","ض":"𞤣𞥈","ط":"𞤼𞥈","ظ":"𞤶𞥈","ع":"𞤢𞥈","غ":"𞤺𞥈","ح":"𞤸𞥈","صّ":"𞤧𞥉","ضّ":"𞤣𞥉","طّ":"𞤼𞥉","ظّ":"𞤶𞥉","عّ":"𞤢𞥉","غّ":"𞤺𞥉","حّ":"𞤸𞥉","ث":"𞤧𞥊","ز":"𞤶𞥊"};
+const MAPPING_INVERSE = {};
+for (const [latin, adlam] of Object.entries(MAPPING)) if (!(adlam in MAPPING_INVERSE)) MAPPING_INVERSE[adlam] = latin;
+const clesTriees = (m) => Object.keys(m).sort((a, b) => b.length - a.length);
+const CLES_LATIN = clesTriees(MAPPING), CLES_ADLAM = clesTriees(MAPPING_INVERSE);
+function convertirEcriture(texte, mapping, cles) {
+  let r = "", i = 0;
+  while (i < texte.length) {
+    let trouve = false;
+    for (const cle of cles) if (texte.startsWith(cle, i)) { r += mapping[cle]; i += cle.length; trouve = true; break; }
+    if (!trouve) { r += texte[i]; i += 1; }
+  }
+  return r;
+}
+const HAMZA = "\u{1E947}";
+const RE_APOS = new RegExp("([\\u{1E900}-\\u{1E943}][\\u{1E944}-\\u{1E94B}]*)['’ʼ](?=[\\u{1E900}-\\u{1E943}])", "gu");
+let RE_PHRASE = null; // anciens navigateurs : la règle des signes de début de phrase est simplement ignorée
+try { RE_PHRASE = new RegExp("(?<=^|[.!؟\\n])([ \\t]*)([^.!؟\\n]+?)([؟!])", "gu"); } catch (e) {}
+function latinVersAdlam(t) {
+  t = convertirEcriture(t, MAPPING, CLES_LATIN).replace(RE_APOS, "$1" + HAMZA);
+  if (RE_PHRASE) t = t.replace(RE_PHRASE, (m, esp, ph, fin) => esp + (fin === "؟" ? "\u{1E95F}" : "\u{1E95E}") + ph + fin);
+  return t;
+}
+function adlamVersLatin(t) { return convertirEcriture(t.replace(/\u{1E947}/gu, "'").replace(/[\u{1E95E}\u{1E95F}]/gu, ""), MAPPING_INVERSE, CLES_ADLAM); }
+const estAdlam = (t) => /[\u{1E900}-\u{1E95F}]/u.test(t);
+let ECRITURE = "latin";
+// Texte tel qu'il s'affiche dans l'écriture choisie.
+const enEcriture = (t) => ECRITURE === "adlam" ? (estAdlam(t) ? t : latinVersAdlam(t)) : (estAdlam(t) ? adlamVersLatin(t) : t);
+// Texte remis dans l'écriture de la liste d'origine (pour que le dataset reste dans une seule écriture).
+const versOrigine = (t, i) => estAdlam(DATA.phrases[i]) ? (estAdlam(t) ? t : latinVersAdlam(t)) : (estAdlam(t) ? adlamVersLatin(t) : t);
+function appliquerEcriture() {
+  document.querySelectorAll("[data-ecriture]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ecriture === ECRITURE)));
+  const adl = ECRITURE === "adlam";
+  $("textePhrase").classList.toggle("adlam", adl); $("champCorrection").classList.toggle("adlam", adl);
+  $("textePhrase").lang = $("champCorrection").lang = adl ? "ff-Adlm" : "ff-Latn";
+}
+
 /* ---------------- Stockage (IndexedDB) ---------------- */
 const stock = {
   db: null, memoire: { kv: new Map(), audio: new Map() },
@@ -679,14 +731,14 @@ function rafraichir() {
   }
   $("ecranFin").classList.add("cache"); $("ecranPrincipal").classList.remove("cache");
   $("numPhrase").textContent = "Phrase n° " + (courant + 1) + " sur " + N + (etat.corrections[courant] != null ? " (corrigée)" : "") + (faits().has(courant) ? " · déjà enregistrée" : "");
-  $("textePhrase").textContent = texteDe(courant);
+  $("textePhrase").textContent = enEcriture(texteDe(courant));
   $("champAller").value = courant + 1; $("champAller").max = N;
   fermerCorrection();
   if (enAttente) montrerEcoute(); else afficherEtat("pret");
 }
 
 function ouvrirCorrection() {
-  $("champCorrection").value = texteDe(courant);
+  $("champCorrection").value = enEcriture(texteDe(courant));
   $("textePhrase").classList.add("cache"); $("btnCorriger").classList.add("cache");
   $("zoneCorrection").classList.remove("cache"); $("champCorrection").focus();
 }
@@ -695,11 +747,11 @@ function fermerCorrection() {
   $("zoneCorrection").classList.add("cache");
 }
 async function validerCorrection() {
-  const t = $("champCorrection").value.replace(/\s+/g, " ").trim();
+  const t = versOrigine($("champCorrection").value.replace(/\s+/g, " ").trim(), courant);
   if (!t) return;
   if (t === DATA.phrases[courant]) delete etat.corrections[courant]; else etat.corrections[courant] = t;
   await sauverEtat();
-  $("textePhrase").textContent = t;
+  $("textePhrase").textContent = enEcriture(t);
   $("numPhrase").textContent = "Phrase n° " + (courant + 1) + " sur " + N + (etat.corrections[courant] != null ? " (corrigée)" : "");
   fermerCorrection();
 }
@@ -919,6 +971,18 @@ async function init() {
   try { DATA = await chargerPhrases(); }
   catch (e) { if (e.bloque) { lienBloque = true; const m = document.createElement("span"); m.textContent = e.message; return messageBloquant(m.outerHTML); } return messageBloquant(navigator.onLine === false ? "Pas de connexion Internet. Connectez-vous puis rechargez la page." : "Impossible de charger les phrases : " + e.message); }
   N = DATA.phrases.length;
+  // Choix de l'écriture : proposé pour le pular (ou si la liste est en adlam). Par défaut : l'écriture de la liste.
+  const listeAdlam = DATA.phrases.some(estAdlam);
+  if (listeAdlam || !DATA.langue || DATA.langue === "pular") {
+    ECRITURE = localStorage.getItem("ndaygu_ecriture_" + CODE) || (listeAdlam ? "adlam" : "latin");
+    $("choixEcriture").classList.remove("cache");
+    document.querySelectorAll("[data-ecriture]").forEach((b) => b.onclick = () => {
+      ECRITURE = b.dataset.ecriture; localStorage.setItem("ndaygu_ecriture_" + CODE, ECRITURE);
+      appliquerEcriture();
+      if (!$("ecranPrincipal").classList.contains("cache")) rafraichir();
+    });
+  }
+  appliquerEcriture();
   document.title = "Enregistrement – " + DATA.locuteur;
   $("titre").textContent = DATA.locuteur;
   $("bonjour").innerHTML = "Bonjour <b></b>. Vous allez lire <b>" + N + "</b> phrases à voix haute.";
