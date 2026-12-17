@@ -114,6 +114,61 @@
   .adlam { direction: rtl; text-align: right; unicode-bidi: plaintext; font-family: "Noto Sans Adlam", var(--texte); }
   .phrase.adlam { font-size: 30px; line-height: 1.65; font-weight: 600; }
   textarea.adlam { font-size: 24px; }
+
+  /* Page compacte : tout tient dans l'écran du téléphone, sans faire défiler */
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  body > .bar { flex: none; }
+  .app { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); }
+  .app > * { flex: none; }
+  .tete { margin-bottom: 6px; }
+  .tete h1 { font-size: 22px; }
+  .tete .compteur { font-size: 14px; }
+  .barre { margin-bottom: 6px; height: 6px; }
+  .envoi { margin: 0 0 2px; min-height: 0; font-size: 13px; }
+  .envoi:empty { display: none; }
+  .options { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; margin: 0 0 8px; font-size: 14px; }
+  .options .auto { display: flex; align-items: center; gap: 6px; }
+  .options .aide { color: var(--doux); font-size: 13px; }
+  .ecriture { margin: 0; gap: 4px; }
+  .ecriture button { min-height: 32px; padding: 2px 13px; font-size: 14px; }
+  .envoyer-maintenant { margin: 0 0 8px; padding: 9px; font-size: 16px; }
+  .carte { padding: 14px 16px; margin-bottom: 10px; border-radius: 18px; }
+  #ecranIntro:not(.cache) { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #ecranIntro ol { flex: 0 1 auto; min-height: 0; overflow: auto; }
+  #ecranIntro .gros, #ecranIntro .erreur { flex: none; }
+  .intro p { margin: 0 0 6px; }
+  .intro ol { font-size: 15px; line-height: 1.45; margin: 6px 0 12px; }
+  #ecranPrincipal:not(.cache) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #cartePhrase { flex: 1 1 auto; min-height: 90px; overflow: auto; display: flex; flex-direction: column; }
+  #textePhrase { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; font-size: 25px; line-height: 1.35; padding: 4px 0; }
+  #textePhrase.adlam { font-size: 28px; line-height: 1.6; }
+  .num { margin-bottom: 4px; font-size: 13px; }
+  textarea { min-height: 80px; }
+  .outils { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .lien { padding: 6px 2px; font-size: 14px; }
+  .aller { margin: 0; font-size: 14px; gap: 6px; flex-wrap: nowrap; }
+  .aller input { width: 58px; font-size: 16px; padding: 6px 8px; }
+  .aller button { font-size: 14px; padding: 6px 12px; }
+  .aller button .ico { width: 16px; height: 16px; }
+  .niveau { margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+  .niveau .piste { flex: 1; height: 10px; }
+  .niveau .txt { margin: 0; font-size: 13px; min-height: 0; white-space: nowrap; }
+  .gros { padding: 15px; font-size: 20px; }
+  .chrono { font-size: 22px; margin-bottom: 6px; }
+  audio { height: 40px; margin: 0 0 8px; }
+  .qualite { font-size: 14px; padding: 8px 10px; margin-bottom: 8px; }
+  .ligne button { padding: 13px 10px; font-size: 17px; }
+  .pied button { padding: 10px 8px; font-size: 14px; white-space: nowrap; }
+  .carte:has(#etatEcoute:not(.cache)) .niveau { display: none; }
+  @media (max-width: 420px) { .options .aide { display: none; } .options { flex-wrap: nowrap; } }
+  #ecranFin:not(.cache) { overflow: auto; min-height: 0; }
+  @media (max-height: 620px) {
+    .tete h1 { font-size: 19px; }
+    .options .aide { display: none; }
+    .gros { padding: 12px; }
+    #textePhrase { font-size: 22px; }
+  }
 </style>
 </head>
 <body>
@@ -125,11 +180,12 @@
   </div>
   <div class="barre"><div id="progres"></div></div>
   <div class="envoi" id="statutEnvoi"></div>
-  <label style="display:block;margin:6px 0;font-size:15px"><input type="checkbox" id="chkAuto" checked> Envoi automatique vers Drive <span style="color:var(--gris)">(décochez si vous n'avez pas Internet)</span></label>
+  <div class="options">
+  <label class="auto"><input type="checkbox" id="chkAuto" checked> Envoi automatique <span class="aide">(décochez sans Internet)</span></label>
   <div class="ecriture cache" id="choixEcriture" role="group" aria-label="Écriture des phrases">
-    <span>Écriture :</span>
     <button type="button" data-ecriture="latin" aria-pressed="true">Latin</button>
     <button type="button" data-ecriture="adlam" lang="ff-Adlm" aria-pressed="false">𞤀𞤣𞤤𞤢𞤥</button>
+  </div>
   </div>
   <button class="btn-ok envoyer-maintenant cache" id="btnEnvoyerMaintenant">Envoyer maintenant</button>
 
@@ -142,7 +198,7 @@
       <li>Tenez le téléphone à environ <b>20 cm</b> de la bouche.</li>
       <li>Appuyez sur <b>Enregistrer</b>, lisez la phrase, puis appuyez sur <b>Arrêter</b>.</li>
       <li><b>Écoutez</b>. Si c'est bien, appuyez sur <b>Valider</b>.</li>
-      <li>Si « Envoi automatique » est coché, vos enregistrements partent tout seuls. Sans Internet, décochez-le : vos enregistrements restent sur le téléphone. Plus tard, recochez-le (avec Internet) pour tout envoyer, ou utilisez <b>Exporter</b> puis <b>Partager</b> pour les envoyer par WhatsApp.</li>
+      <li>Sans Internet, décochez <b>Envoi automatique</b> : tout reste sur le téléphone. Plus tard, recochez-le, ou utilisez <b>Exporter</b> pour envoyer par WhatsApp.</li>
     </ol>
     <button class="gros btn-ok" id="btnCommencer">Commencer (autoriser le micro)</button>
     <div class="erreur cache" id="erreurMicro"></div>
@@ -160,11 +216,13 @@
           <button class="btn-ok" id="btnOkCorr">Enregistrer la correction</button>
         </div>
       </div>
-      <button class="lien" id="btnCorriger"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Corriger la phrase</button>
+      <div class="outils">
+      <button class="lien" id="btnCorriger"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Corriger</button>
       <div class="aller">
-        <label for="champAller">Aller à la phrase n°</label>
+        <label for="champAller">Aller au n°</label>
         <input type="number" id="champAller" min="1" inputmode="numeric">
         <button class="btn-sec" id="btnAller">Aller<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
       </div>
     </div>
 
