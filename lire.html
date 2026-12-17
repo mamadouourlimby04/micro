@@ -5,14 +5,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enregistrement des phrases</title>
+<meta name="theme-color" content="#f7f0e2">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ndaygu-plateau.css">
 <style>
-  :root { --vert:#1a7f4b; --vert-clair:#e6f4ec; --rouge:#c0392b; --orange:#d68910; --gris:#6b7280; --fond:#f6f7f9; }
+  :root { --vert-clair:#e7f0ea; --orange:#a86414; --gris:var(--doux); }
   * { box-sizing:border-box; }
   html,body { margin:0; padding:0; background:var(--fond); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:#1f2937; }
   .app { max-width:560px; margin:0 auto; padding:16px 16px 40px; }
-  header { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; }
-  header h1 { font-size:18px; margin:0; }
-  header .compteur { font-size:15px; color:var(--gris); white-space:nowrap; }
+  .tete { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; }
+  .tete h1 { font-size:18px; margin:0; }
+  .tete .compteur { font-size:15px; color:var(--gris); white-space:nowrap; }
   .barre { height:6px; background:#e5e7eb; border-radius:3px; overflow:hidden; margin-bottom:16px; }
   .barre > div { height:100%; background:var(--vert); width:0; transition:width .3s; }
   .carte { background:#fff; border-radius:14px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.08); margin-bottom:16px; }
@@ -60,20 +66,55 @@
   .fini .grand { font-size:48px; }
 </style>
 <style>
-  .ndnav { background:#0f7a4a; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  .ndnav div { max-width:720px; margin:0 auto; padding:10px 14px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; }
-  .ndnav a { color:#fff; text-decoration:none; font-size:16px; padding:4px 0; opacity:.85; }
-  .ndnav a.marque { font-weight:800; font-size:18px; opacity:1; margin-right:auto; }
-  .ndnav a.ici { opacity:1; font-weight:700; border-bottom:2px solid #fff; }
+  /* Style ndaygu « Le Plateau » */
+  html, body { background: var(--fond); color: var(--encre); font: 16px/1.45 var(--texte); }
+  .app { padding-top: 18px; }
+  .tete h1 { font: 400 26px/1.1 var(--titre); }
+  .tete .compteur { color: var(--doux); font-weight: 700; }
+  .barre { background: var(--fond2); height: 8px; border-radius: 4px; }
+  .barre > div { background: var(--rouille); }
+  .carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: 20px; box-shadow: var(--ombre); }
+  .num { color: var(--doux); font-weight: 700; letter-spacing: .02em; }
+  .phrase { font-weight: 700; color: var(--encre); }
+  textarea, .champs input, .aller input { background: var(--carte); border: 1.5px solid var(--ligne); border-radius: 14px; color: var(--encre); font-family: var(--texte); }
+  textarea:focus, .champs input:focus, .aller input:focus { outline: none; border-color: var(--rouille); }
+  input[type=checkbox] { accent-color: var(--rouille); width: 18px; height: 18px; vertical-align: -3px; }
+  button { font-family: var(--texte); font-weight: 700; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .18s var(--glisse), background-color .25s, border-color .25s; touch-action: manipulation; }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button .ico { width: 20px; height: 20px; flex: none; }
+  .gros .ico { width: 24px; height: 24px; }
+  .gros { display: flex; }
+  .btn-rec { background: var(--rouge); box-shadow: 0 8px 18px -10px rgba(179,38,30,.85); }
+  .btn-stop { background: var(--encre); }
+  .btn-ok { background: var(--rouille); color: #fff; box-shadow: 0 8px 18px -10px rgba(143,63,18,.9); }
+  .btn-sec { background: var(--carte); color: var(--encre); border: 1.5px solid var(--ligne); }
+  .lien { color: var(--doux); text-decoration: none; display: inline-flex; border-radius: 10px; }
+  .lien:hover { color: var(--rouille2); }
+  .niveau .piste { background: var(--fond2); border: 1px solid var(--ligne); }
+  .qualite { display: flex; gap: 10px; align-items: flex-start; border-radius: 14px; }
+  .qualite .ico { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+  .q-bon { background: var(--vert-clair); color: var(--vert); }
+  .q-mauvais { background: #fbe9e7; color: var(--rouge); }
+  .erreur { background: #fbe9e7; color: var(--rouge); border-radius: 14px; }
+  .chrono { color: var(--rouge); font: 700 26px/1.2 var(--texte); }
+  .envoi { display: flex; gap: 8px; align-items: center; color: var(--doux); }
+  .envoi .ico { width: 18px; height: 18px; flex: none; }
+  .envoi.err { color: var(--orange); }
+  .modal { background: rgba(37,25,14,.5); }
+  .modal h2 { font: 400 24px/1.15 var(--titre); }
+  .fin-badge { width: 76px; height: 76px; margin: 4px auto 10px; border-radius: 50%; background: var(--vert-clair); color: var(--vert); display: flex; align-items: center; justify-content: center; }
+  .fin-badge .ico { width: 40px; height: 40px; }
+  .intro ol { color: var(--encre); }
+  .intro ol li::marker { color: var(--rouille); font-weight: 700; }
 </style>
 </head>
 <body>
-<nav class="ndnav"><div><a class="marque" href="https://www.ndaygu.com/">ndaygu</a></div></nav>
+<header class="bar"><div class="bar-in"><a class="mot" href="https://www.ndaygu.com/"><img class="mk" alt="" src="assets/logo-ndaygu.png">Ndaygu</a><a class="apr-l" href="https://www.ndaygu.com/#apropos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.6v.01"/></svg>À propos</a></div><div class="tresse" aria-hidden="true"></div></header>
 <div class="app">
-  <header>
+  <div class="tete">
     <h1 id="titre">Enregistrement</h1>
     <div class="compteur" id="compteur"></div>
-  </header>
+  </div>
   <div class="barre"><div id="progres"></div></div>
   <div class="envoi" id="statutEnvoi"></div>
   <label style="display:block;margin:6px 0;font-size:15px"><input type="checkbox" id="chkAuto" checked> Envoi automatique vers Drive <span style="color:var(--gris)">(décochez si vous n'avez pas Internet)</span></label>
@@ -106,11 +147,11 @@
           <button class="btn-ok" id="btnOkCorr">Enregistrer la correction</button>
         </div>
       </div>
-      <button class="lien" id="btnCorriger">✏️ Corriger la phrase</button>
+      <button class="lien" id="btnCorriger"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Corriger la phrase</button>
       <div class="aller">
         <label for="champAller">Aller à la phrase n°</label>
         <input type="number" id="champAller" min="1" inputmode="numeric">
-        <button class="btn-sec" id="btnAller">Aller</button>
+        <button class="btn-sec" id="btnAller">Aller<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
     </div>
 
@@ -122,38 +163,38 @@
 
       <!-- état : prêt -->
       <div id="etatPret">
-        <button class="gros btn-rec" id="btnEnregistrer">● Enregistrer</button>
+        <button class="gros btn-rec" id="btnEnregistrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="pl" cx="12" cy="12" r="6"/></svg>Enregistrer</button>
       </div>
       <!-- état : en cours -->
       <div id="etatEnCours" class="cache">
         <div class="chrono" id="chrono">0:00</div>
-        <button class="gros btn-stop" id="btnArreter">■ Arrêter</button>
+        <button class="gros btn-stop" id="btnArreter"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="pl" x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>Arrêter</button>
       </div>
       <!-- état : réécoute -->
       <div id="etatEcoute" class="cache">
         <audio id="lecteur" controls preload="auto"></audio>
         <div class="qualite" id="qualite"></div>
         <div class="ligne">
-          <button class="btn-sec" id="btnRecommencer">↺ Recommencer</button>
-          <button class="btn-ok" id="btnValider">✓ Valider</button>
+          <button class="btn-sec" id="btnRecommencer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5v5h5"/><path d="M4.2 14.5a8 8 0 1 0 1.9-8.2L3.5 9.5"/></svg>Recommencer</button>
+          <button class="btn-ok" id="btnValider"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Valider</button>
         </div>
       </div>
     </div>
 
     <div class="pied">
-      <button class="btn-sec" id="btnDevalider">↶ Dévalider la dernière</button>
-      <button class="btn-sec" id="btnExporter">⬇ Exporter</button>
+      <button class="btn-sec" id="btnDevalider"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Dévalider la dernière</button>
+      <button class="btn-sec" id="btnExporter"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Exporter</button>
     </div>
   </div>
 
   <!-- Écran fin -->
   <div id="ecranFin" class="carte fini cache">
-    <div class="grand">🎉</div>
+    <div class="fin-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.5l3 3 5-6"/></svg></div>
     <p style="font-size:20px"><b>Bravo !</b> Toutes les phrases sont enregistrées.</p>
     <p class="info" id="infoFin"></p>
     <button class="gros btn-ok cache" id="btnEnvoyerFin">Envoyer maintenant</button>
-    <button class="lien" id="btnExporterFin">⬇ Sauvegarde sur l'appareil (.zip)</button>
-    <button class="lien" id="btnDevaliderFin" style="margin-top:10px">↶ Dévalider la dernière</button>
+    <button class="lien" id="btnExporterFin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Sauvegarde sur l'appareil (.zip)</button>
+    <button class="lien" id="btnDevaliderFin" style="margin-top:10px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Dévalider la dernière</button>
   </div>
 </div>
 
@@ -172,10 +213,10 @@
     <div id="exResultat" class="cache">
       <p class="info" id="exNomFichier"></p>
       <a id="lienZip" class="cache"></a>
-      <button class="gros btn-ok" id="btnDeposerDrive">📁 Déposer dans Drive</button>
+      <button class="gros btn-ok" id="btnDeposerDrive"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>Déposer dans Drive</button>
       <p class="info" id="exDriveInfo"></p>
-      <button class="gros btn-sec" id="btnTelecharger" style="margin-top:10px">⬇ Télécharger</button>
-      <button class="gros btn-sec cache" id="btnPartager" style="margin-top:10px">Partager (WhatsApp, Drive, e-mail…)</button>
+      <button class="gros btn-sec" id="btnTelecharger" style="margin-top:10px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Télécharger</button>
+      <button class="gros btn-sec cache" id="btnPartager" style="margin-top:10px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg>Partager (WhatsApp, Drive, e-mail…)</button>
     </div>
     <button class="lien" id="btnFermerExport" style="margin-top:8px">Fermer</button>
   </div>
@@ -192,6 +233,8 @@ const TAILLE_LOT = 6;
 const TAUX_SORTIE = 16000;      // 16 kHz, mono, 16 bits
 const DUREE_MAX = 60;           // secondes, arrêt automatique
 const $ = (id) => document.getElementById(id);
+const ICO = {coche:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',alerte:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5v.01"/></svg>',nuage:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 10.5a4 4 0 0 1-.5 8z"/><path d="M12 12.5v6M9.5 15l2.5-2.5 2.5 2.5"/></svg>',dossier:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>',envoyer:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>'};
+
 
 /* ---------------- Utilitaires fichiers ---------------- */
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -594,11 +637,11 @@ function montrerEcoute() {
   $("lecteur").src = urlLecteur;
   const q = $("qualite");
   let msg = "", bon = false;
-  if (enAttente.duree < 0.5) msg = "⚠️ Enregistrement trop court. Recommencez.";
-  else if (enAttente.satures > 20) msg = "⚠️ Son saturé (trop fort). Éloignez un peu le téléphone et recommencez.";
-  else if (enAttente.pic < 0.06) msg = "⚠️ Voix trop faible. Rapprochez-vous du téléphone et recommencez.";
-  else { msg = "✓ Bon niveau. Écoutez, puis validez."; bon = true; }
-  q.textContent = msg; q.className = "qualite " + (bon ? "q-bon" : "q-mauvais");
+  if (enAttente.duree < 0.5) msg = "Enregistrement trop court. Recommencez.";
+  else if (enAttente.satures > 20) msg = "Son saturé (trop fort). Éloignez un peu le téléphone et recommencez.";
+  else if (enAttente.pic < 0.06) msg = "Voix trop faible. Rapprochez-vous du téléphone et recommencez.";
+  else { msg = "Bon niveau. Écoutez, puis validez."; bon = true; }
+  q.innerHTML = (bon ? ICO.coche : ICO.alerte) + "<span></span>"; q.lastChild.textContent = msg; q.className = "qualite " + (bon ? "q-bon" : "q-mauvais");
   afficherEtat("ecoute");
 }
 
@@ -693,7 +736,7 @@ async function devalider() {
   enAttente = a ? { wav: a.wav, duree: a.duree, pic: 1, satures: 0 } : null;
   courant = i;
   rafraichir();
-  if (enAttente) { $("qualite").textContent = "Phrase dévalidée. Réécoutez, recommencez ou validez à nouveau."; $("qualite").className = "qualite q-bon"; }
+  if (enAttente) { $("qualite").innerHTML = ICO.coche + "<span>Phrase dévalidée. Réécoutez, recommencez ou validez à nouveau.</span>"; $("qualite").className = "qualite q-bon"; }
 }
 
 /* ---------------- Export ---------------- */
@@ -761,9 +804,9 @@ async function deposerDrive() {
   b.disabled = true; b.textContent = "Envoi vers Drive…"; info.textContent = "";
   try {
     await appelScript({ type: "phrases", action: "export", code: CODE, nom: dernierZip.name, zip: versBase64(await dernierZip.arrayBuffer()) });
-    info.textContent = "✓ Déposé dans Drive (dossier export).";
+    info.textContent = "Déposé dans Drive (dossier export).";
   } catch (e) { info.textContent = "Échec de l'envoi : " + (e.message || "erreur") + ". Réessayez ou utilisez Télécharger."; }
-  b.disabled = false; b.textContent = "📁 Déposer dans Drive";
+  b.disabled = false; b.innerHTML = ICO.dossier + "Déposer dans Drive";
 }
 async function partager() {
   try { await navigator.share({ files: [dernierZip], title: dernierZip.name }); } catch (e) {}
@@ -829,19 +872,19 @@ async function synchroniser(tout, force) {
 function majStatutEnvoi() {
   const el = $("statutEnvoi"); if (!el || !DATA) return;
   const envoyes = Object.keys(etat.envoyes).length, attente = enAttenteEnvoi().length;
-  let t = "☁️ " + envoyes + " envoyée(s)";
+  let t = envoyes + " envoyée(s)";
   if (attente) t += " · " + attente + " en attente";
-  if (envoiEnCours) t = "☁️ Envoi en cours…";
-  if (!envoiAuto) t = "☁️ Envoi automatique désactivé · " + envoyes + " envoyée(s)";
+  if (envoiEnCours) t = "Envoi en cours…";
+  if (!envoiAuto) t = "Envoi automatique désactivé · " + envoyes + " envoyée(s)";
   else if (derniereErreur === "hors-ligne") t += " · pas de connexion, l'envoi reprendra tout seul";
   else if (derniereErreur) t += " · l'envoi a échoué, nouvel essai bientôt";
-  el.textContent = t; el.className = "envoi" + (derniereErreur ? " err" : "");
+  el.innerHTML = ICO.nuage + "<span></span>"; el.lastChild.textContent = t; el.className = "envoi" + (derniereErreur ? " err" : "");
   const bouton = $("btnEnvoyerMaintenant");
   bouton.classList.toggle("cache", envoiAuto || !attente || envoiEnCours);
-  bouton.textContent = "Envoyer maintenant (" + attente + " en attente)";
+  bouton.innerHTML = ICO.envoyer + "<span></span>"; bouton.lastChild.textContent = "Envoyer maintenant (" + attente + " en attente)";
   const fin = courant < 0;
   if (fin) {
-    $("infoFin").textContent = attente ? "Il reste " + attente + " enregistrement(s) à envoyer. Gardez Internet allumé." : "✓ Tous vos enregistrements ont été envoyés. Merci !";
+    $("infoFin").textContent = attente ? "Il reste " + attente + " enregistrement(s) à envoyer. Gardez Internet allumé." : "Tous vos enregistrements ont été envoyés. Merci !";
     $("btnEnvoyerFin").classList.toggle("cache", !attente || envoiEnCours);
   }
 }

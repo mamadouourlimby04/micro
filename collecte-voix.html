@@ -56,7 +56,10 @@
   .numero { font: 400 2rem/1.1 var(--titre); color: var(--rouille); margin: 4px 0 10px; }
   .espace { flex: 1; min-height: 8px; }
   .entete { display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: var(--doux); margin-bottom: 0; }
-  .retour { background: none; width: auto; padding: 4px 0; color: var(--doux); font-size: 0.9rem; border-radius: 0; }
+  .retour { background: none; width: auto; padding: 4px 0; color: var(--doux); font-size: 0.9rem; border-radius: 0; display: inline-flex; align-items: center; gap: 6px; }
+  .retour .ico { width: 18px; height: 18px; }
+  .merci-badge { width: 72px; height: 72px; margin: 0 auto 8px; border-radius: 50%; background: var(--fond2); color: var(--rouille); display: flex; align-items: center; justify-content: center; }
+  .merci-badge .ico { width: 36px; height: 36px; }
   @media (max-height: 640px) {
     h1 { font-size: 22px; margin-bottom: 6px; }
     .conditions li { font-size: 13.5px; margin-bottom: 2px; }
@@ -73,7 +76,7 @@
 
   <!-- ÉTAPE 1 : CONDITIONS -->
   <section class="etape active" id="e-conditions">
-    <h1>Donnez votre voix 🎙️</h1>
+    <h1>Donnez votre voix</h1>
     <p>Aidez-nous à créer une intelligence artificielle qui comprend nos langues.</p>
     <div class="conditions">
       <ul>
@@ -94,7 +97,7 @@
 
   <!-- ÉTAPE 2 : LANGUE -->
   <section class="etape" id="e-langue">
-    <div class="entete"><button class="retour" data-aller="e-conditions">← Retour</button><span>Étape 2 sur 4</span></div>
+    <div class="entete"><button class="retour" data-aller="e-conditions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Retour</button><span>Étape 2 sur 4</span></div>
     <h1>Quelle langue allez-vous parler ?</h1>
     <div class="langues">
       <button data-langue="pular">Pular<span>Pulaar · Fula</span></button>
@@ -105,7 +108,7 @@
 
   <!-- ÉTAPE 3 : ENREGISTREMENT -->
   <section class="etape" id="e-enregistrer">
-    <div class="entete"><button class="retour" id="b-retour-langue">← Retour</button><span>Étape 3 sur 4</span></div>
+    <div class="entete"><button class="retour" id="b-retour-langue"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Retour</button><span>Étape 3 sur 4</span></div>
     <h1>Racontez une histoire</h1>
     <p class="petit">Un conte, un souvenir, votre journée… Parlez naturellement, dans un endroit calme, le téléphone à environ 20 cm de la bouche.</p>
     <div class="centre">
@@ -128,7 +131,7 @@
 
   <!-- ÉTAPE 4 : ENVOI -->
   <section class="etape" id="e-envoyer">
-    <div class="entete"><button class="retour" data-aller="e-enregistrer">← Retour</button><span>Étape 4 sur 4</span></div>
+    <div class="entete"><button class="retour" data-aller="e-enregistrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Retour</button><span>Étape 4 sur 4</span></div>
     <h1>Envoyer</h1>
     <p>Si vous voulez, écrivez ce que vous avez dit. <span class="petit">(facultatif, mais très utile)</span></p>
     <textarea id="transcription" placeholder="Écrivez ici ce que vous avez raconté…"></textarea>
@@ -143,7 +146,7 @@
   <section class="etape" id="e-merci">
     <div class="espace"></div>
     <div class="centre">
-      <div style="font-size:2.6rem;line-height:1.2">🙏</div>
+      <div class="merci-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7.3 4.5 4.5 0 0 1 20 10c0 5.9-8 10.5-8 10.5z"/></svg></div>
       <h1>Merci beaucoup !</h1>
       <p>Votre histoire a bien été envoyée.</p>
       <p class="petit">Votre numéro anonyme :</p>
