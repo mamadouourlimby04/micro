@@ -358,6 +358,30 @@ const CODE = (() => {
   } catch (e) {}
   return c;
 })();
+// Guide quand le navigateur ne propose pas l'installation lui-même (WhatsApp, iPhone, Android après un refus…).
+function guideInstallation(estIos) {
+  const ua = navigator.userAgent;
+  const dansAppli = /WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|; wv\)/.test(ua);
+  let titre = "Installer Ndaygu", etapes;
+  if (dansAppli && !estIos) etapes = ["Vous êtes dans WhatsApp (ou une autre appli) : l'installation y est impossible.", "Touchez les 3 points ⋮ en haut à droite.", "Choisissez « Ouvrir dans Chrome ».", "Dans Chrome, touchez de nouveau « Installer sur le téléphone »."];
+  else if (dansAppli || (estIos && !/Safari\//.test(ua))) etapes = ["Vous êtes dans WhatsApp (ou une autre appli) : l'installation y est impossible.", "Touchez l'icône Safari (la boussole) en bas, ou « Ouvrir dans Safari ».", "Dans Safari, touchez Partager (le carré avec une flèche vers le haut).", "Choisissez « Sur l'écran d'accueil », puis « Ajouter »."];
+  else if (estIos && /CriOS/.test(ua)) etapes = ["Touchez Partager (le carré avec une flèche vers le haut, en haut à droite).", "Choisissez « Ajouter à l'écran d'accueil ».", "Touchez « Ajouter »."];
+  else if (estIos) etapes = ["Touchez Partager (le carré avec une flèche vers le haut, en bas de l'écran).", "Faites défiler et choisissez « Sur l'écran d'accueil ».", "Touchez « Ajouter »."];
+  else if (/SamsungBrowser/.test(ua)) etapes = ["Touchez le menu ☰ en bas à droite.", "Choisissez « Ajouter la page à », puis « Écran d'accueil »."];
+  else etapes = ["Touchez les 3 points ⋮ en haut à droite de Chrome.", "Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».", "Touchez « Installer » (ou « Ajouter »)."];
+  const fond = document.createElement("div");
+  fond.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(40,25,10,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px";
+  const boite = document.createElement("div");
+  boite.style.cssText = "background:var(--carte);color:var(--encre);border:1px solid var(--ligne);border-radius:22px;padding:20px 18px;width:100%;max-width:420px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5)";
+  const h = document.createElement("h3"); h.textContent = titre; h.style.cssText = "margin:0 0 10px;font:400 22px/1.15 var(--titre)";
+  const ol = document.createElement("ol"); ol.style.cssText = "margin:0 0 14px;padding-left:22px;font-size:16px;line-height:1.45";
+  etapes.forEach((t) => { const li = document.createElement("li"); li.textContent = t; li.style.margin = "4px 0"; ol.append(li); });
+  const p = document.createElement("p"); p.textContent = "Ensuite, ouvrez Ndaygu depuis l'icône sur l'écran d'accueil : vous retrouverez vos phrases."; p.style.cssText = "margin:0 0 14px;font-size:14px;color:var(--doux)";
+  const ok = document.createElement("button"); ok.className = "gros btn-ok"; ok.textContent = "J'ai compris"; ok.style.width = "100%";
+  ok.onclick = () => fond.remove();
+  fond.onclick = (e) => { if (e.target === fond) fond.remove(); };
+  boite.append(h, ol, p, ok); fond.append(boite); document.body.append(fond);
+}
 // Application installable : Android propose l'installation, on garde l'invitation pour le bouton.
 let inviteInstallation = null;
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -1159,15 +1183,21 @@ async function init() {
   $("ficheAge").onchange = () => $("ficheParentBloc").classList.toggle("cache", $("ficheAge").value !== "moins_18");
   $("btnFiche").onclick = validerFiche;
   $("btnModifierFiche").onclick = afficherFiche;
-  $("btnInstaller").onclick = async () => {
-    if (!inviteInstallation) return;
-    inviteInstallation.prompt();
-    try { await inviteInstallation.userChoice; } catch (e) {}
-    inviteInstallation = null; $("btnInstaller").classList.add("cache");
-  };
   const estIos = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const estTelephone = estIos || /Android|Mobi/i.test(navigator.userAgent);
   const installee = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  if (estIos && !installee) $("astuceIos").classList.remove("cache");
+  // Sur téléphone, le bouton est toujours là : installation directe si le navigateur la propose, sinon un petit guide.
+  if (estTelephone && !installee) $("btnInstaller").classList.remove("cache");
+  $("btnInstaller").onclick = async () => {
+    if (inviteInstallation) {
+      inviteInstallation.prompt();
+      let choix = null; try { choix = await inviteInstallation.userChoice; } catch (e) {}
+      inviteInstallation = null;
+      if (choix && choix.outcome === "accepted") $("btnInstaller").classList.add("cache");
+      return;
+    }
+    guideInstallation(estIos);
+  };
   const e = await stock.get("kv", "etat");
   if (e && e.historique) etat = { corrections: e.corrections || {}, historique: e.historique, envoyes: e.envoyes || {}, aRetirer: e.aRetirer || [] };
   if (!ok) { const p = document.createElement("p"); p.className = "erreur"; p.textContent = "Attention : la sauvegarde sur l'appareil n'est pas disponible (navigation privée ?). Ne fermez pas la page avant la fin des envois."; $("ecranIntro").appendChild(p); }
