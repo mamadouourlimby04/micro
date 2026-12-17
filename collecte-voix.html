@@ -60,6 +60,22 @@
   .retour .ico { width: 18px; height: 18px; }
   .merci-badge { width: 72px; height: 72px; margin: 0 auto 8px; border-radius: 50%; background: var(--fond2); color: var(--rouille); display: flex; align-items: center; justify-content: center; }
   .merci-badge .ico { width: 36px; height: 36px; }
+  .fiche { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .fiche label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; color: var(--doux); }
+  .fiche .large { grid-column: 1 / -1; }
+  .fiche select { width: 100%; min-height: 46px; font: 16px var(--texte); color: var(--encre); background: var(--carte); border: 1.5px solid var(--ligne); border-radius: 14px; padding: 8px 10px; }
+  .fiche select:focus { outline: none; border-color: var(--rouille); }
+  .fiche .manque { border-color: var(--rouge); }
+  .qualite { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.35; padding: 8px 10px; border-radius: 14px; margin: 0 0 8px; }
+  .qualite:empty { display: none; }
+  .qualite .ico { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+  .q-bon { background: #e7f0ea; color: var(--vert); }
+  .q-attention { background: #fbf1dc; color: #7a4f0e; }
+  .q-mauvais { background: #fbe9e7; color: var(--rouge); }
+  #e-enregistrer:has(#relecture:not([hidden])) > .petit { display: none; }
+  #e-enregistrer:has(#relecture:not([hidden])) .micro { width: 84px; height: 84px; margin: 2px auto; }
+  #e-enregistrer:has(#relecture:not([hidden])) .micro svg { width: 38px; height: 38px; }
+  .lien-forcer { background: none; color: var(--doux); font-size: 14px; padding: 8px; margin-top: 2px; }
   @media (max-height: 640px) {
     h1 { font-size: 22px; margin-bottom: 6px; }
     .conditions li { font-size: 13.5px; margin-bottom: 2px; }
@@ -95,9 +111,25 @@
     <button class="principal" id="b-accepter" disabled>Continuer</button>
   </section>
 
-  <!-- ÉTAPE 2 : LANGUE -->
+  <!-- ÉTAPE 2 : QUELQUES QUESTIONS (une seule fois sur cet appareil) -->
+  <section class="etape" id="e-profil">
+    <div class="entete"><button class="retour" data-aller="e-conditions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Retour</button><span>Étape 2 sur 5</span></div>
+    <h1>Quelques questions</h1>
+    <p class="petit">Elles aident Ndaygu à comprendre toutes les voix. Cela reste anonyme.</p>
+    <div class="fiche">
+      <label>Votre âge<select id="p-age"><option value="">Choisir…</option><option value="moins_18">Moins de 18 ans</option><option value="18_29">18 à 29 ans</option><option value="30_44">30 à 44 ans</option><option value="45_59">45 à 59 ans</option><option value="60_plus">60 ans et plus</option><option value="non_dit">Je préfère ne pas dire</option></select></label>
+      <label>Vous êtes<select id="p-genre"><option value="">Choisir…</option><option value="femme">Une femme</option><option value="homme">Un homme</option><option value="non_dit">Je préfère ne pas dire</option></select></label>
+      <label class="large">Où avez-vous grandi ?<select id="p-region"><option value="">Choisir…</option><option value="moyenne_guinee">Moyenne-Guinée (Fouta-Djallon)</option><option value="basse_guinee">Basse-Guinée</option><option value="haute_guinee">Haute-Guinée</option><option value="guinee_forestiere">Guinée forestière</option><option value="conakry">Conakry</option><option value="autre_pays">Hors de Guinée</option><option value="non_dit">Je préfère ne pas dire</option></select></label>
+    </div>
+    <label class="accord" id="p-parent-bloc" hidden><input type="checkbox" id="p-parent"><span>Un parent ou un tuteur est d'accord.</span></label>
+    <p class="erreur" id="p-erreur"></p>
+    <div class="espace"></div>
+    <button class="principal" id="b-profil">Continuer</button>
+  </section>
+
+  <!-- ÉTAPE 3 : LANGUE -->
   <section class="etape" id="e-langue">
-    <div class="entete"><button class="retour" data-aller="e-conditions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Retour</button><span>Étape 2 sur 4</span></div>
+    <div class="entete"><button class="retour" data-aller="e-conditions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Retour</button><span>Étape 3 sur 5</span></div>
     <h1>Quelle langue allez-vous parler ?</h1>
     <div class="langues">
       <button data-langue="pular">Pular<span>Pulaar · Fula</span></button>
@@ -108,7 +140,7 @@
 
   <!-- ÉTAPE 3 : ENREGISTREMENT -->
   <section class="etape" id="e-enregistrer">
-    <div class="entete"><button class="retour" id="b-retour-langue"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Retour</button><span>Étape 3 sur 4</span></div>
+    <div class="entete"><button class="retour" id="b-retour-langue"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Retour</button><span>Étape 4 sur 5</span></div>
     <h1>Racontez une histoire</h1>
     <p class="petit">Un conte, un souvenir, votre journée… Parlez naturellement, dans un endroit calme, le téléphone à environ 20 cm de la bouche.</p>
     <div class="centre">
@@ -123,15 +155,17 @@
     <div id="relecture" hidden>
       <p class="centre"><b>Écoutez votre enregistrement :</b></p>
       <audio id="lecteur" controls></audio>
+      <div class="qualite" id="qualite"></div>
       <button class="principal" id="b-suivant">C'est bon, continuer</button>
       <button class="secondaire" id="b-recommencer">Recommencer</button>
+      <button class="lien-forcer" id="b-forcer" hidden>Continuer quand même</button>
     </div>
     <p class="erreur" id="erreur-micro"></p>
   </section>
 
   <!-- ÉTAPE 4 : ENVOI -->
   <section class="etape" id="e-envoyer">
-    <div class="entete"><button class="retour" data-aller="e-enregistrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Retour</button><span>Étape 4 sur 4</span></div>
+    <div class="entete"><button class="retour" data-aller="e-enregistrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Retour</button><span>Étape 5 sur 5</span></div>
     <h1>Envoyer</h1>
     <p>Si vous voulez, écrivez ce que vous avez dit. <span class="petit">(facultatif, mais très utile)</span></p>
     <textarea id="transcription" placeholder="Écrivez ici ce que vous avez raconté…"></textarea>
@@ -161,6 +195,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="assets/ndaygu-qualite.js"></script>
 <script>
 /* ================= RÉGLAGES ================= */
 // L'adresse du script Google Apps Script se règle une seule fois dans config.js
@@ -173,7 +208,7 @@ const DUREE_MAX = 10 * 60;    // secondes (10 minutes)
 /* ============================================ */
 
 const $ = (id) => document.getElementById(id);
-const etat = { langue: null, wav: null, flac: null, idEnvoi: "", duree: 0 };
+const etat = { langue: null, wav: null, flac: null, idEnvoi: "", duree: 0, snr: "", qualite: "", bloque: false, refus: 0 };
 
 function aller(id) {
   document.querySelectorAll(".etape").forEach((e) => e.classList.toggle("active", e.id === id));
@@ -183,7 +218,33 @@ document.querySelectorAll("[data-aller]").forEach((b) => b.onclick = () => aller
 
 /* --- Étape 1 --- */
 $("accord").onchange = () => $("b-accepter").disabled = !$("accord").checked;
-$("b-accepter").onclick = () => aller("e-langue");
+$("b-accepter").onclick = () => {
+  if (!lireProfil()) { afficherProfil(); return; }
+  aller("e-langue");
+};
+
+/* --- Étape 2 : quelques questions (gardées sur l'appareil) --- */
+function lireProfil() { try { return JSON.parse(localStorage.getItem("ndaygu_profil_public") || "null"); } catch (e) { return null; } }
+function afficherProfil() {
+  const p = lireProfil() || {};
+  $("p-age").value = p.age || ""; $("p-genre").value = p.genre || ""; $("p-region").value = p.region || "";
+  $("p-parent-bloc").hidden = $("p-age").value !== "moins_18"; $("p-erreur").textContent = "";
+  aller("e-profil");
+}
+$("p-age").onchange = () => { $("p-parent-bloc").hidden = $("p-age").value !== "moins_18"; };
+$("b-profil").onclick = () => {
+  const champs = ["p-age", "p-genre", "p-region"];
+  champs.forEach((id) => $(id).classList.toggle("manque", !$(id).value));
+  let erreur = "";
+  if (champs.some((id) => !$(id).value)) erreur = "Répondez aux trois questions (vous pouvez choisir « Je préfère ne pas dire »).";
+  else if ($("p-age").value === "moins_18" && !$("p-parent").checked) erreur = "Pour les moins de 18 ans, un parent ou un tuteur doit être d'accord.";
+  $("p-erreur").textContent = erreur;
+  if (erreur) return;
+  const p = { age: $("p-age").value, genre: $("p-genre").value, region: $("p-region").value,
+              parent: $("p-age").value === "moins_18", consentement: new Date().toISOString() };
+  try { localStorage.setItem("ndaygu_profil_public", JSON.stringify(p)); } catch (e) {}
+  aller("e-langue");
+};
 
 /* --- Étape 2 --- */
 document.querySelectorAll("[data-langue]").forEach((b) => b.onclick = () => {
@@ -283,6 +344,21 @@ async function arreterEnregistrement(annuler) {
   // Version compressée sans perte pour l'envoi (environ 2 fois plus légère, même son exactement).
   try { etat.flac = encoderFlac(versEntiers(echantillons), FREQUENCE); } catch (e) { etat.flac = null; console.error(e); }
   etat.idEnvoi = nouvelIdentifiant();
+  // Contrôle de qualité : un défaut grave empêche de continuer (sauf après 2 essais refusés).
+  const analyse = analyserVoix(echantillons, FREQUENCE);
+  const verdict = jugerVoix(analyse, null);
+  etat.snr = analyse.snr;
+  etat.bloque = !!verdict.bloque;
+  if (etat.bloque) etat.refus++;
+  etat.qualite = verdict.bloque ? "a_verifier" : (verdict.qualite || "");
+  const q = $("qualite");
+  const classe = verdict.bloque ? "q-mauvais" : verdict.avertit ? "q-attention" : "q-bon";
+  q.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (classe === "q-bon" ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5v.01"/>') + "</svg><span></span>";
+  q.lastChild.textContent = verdict.bloque || verdict.avertit || "Bon enregistrement. Écoutez-le, puis continuez.";
+  q.className = "qualite " + classe;
+  $("b-suivant").disabled = etat.bloque;
+  $("b-forcer").hidden = !(etat.bloque && etat.refus >= 2);
+  if (!etat.bloque) etat.refus = 0;
   $("lecteur").src = URL.createObjectURL(etat.wav);
   $("consigne").textContent = "Enregistrement terminé";
   $("relecture").hidden = false;
@@ -291,6 +367,7 @@ async function arreterEnregistrement(annuler) {
 $("b-micro").onclick = () => enCours ? arreterEnregistrement() : demarrerEnregistrement();
 $("b-recommencer").onclick = () => { $("relecture").hidden = true; $("chrono").textContent = "0:00"; demarrerEnregistrement(); };
 $("b-suivant").onclick = () => { $("lecteur").pause(); aller("e-envoyer"); };
+$("b-forcer").onclick = () => { $("lecteur").pause(); $("b-forcer").hidden = true; aller("e-envoyer"); };
 
 function concatener(liste) {
   const total = liste.reduce((n, a) => n + a.length, 0);
@@ -615,6 +692,10 @@ $("b-envoyer").onclick = async () => {
       transcription,
       audio,
       id_envoi: etat.idEnvoi,
+      profil: lireProfil() || undefined,
+      consentement: "oui",
+      snr: etat.snr,
+      qualite: etat.qualite,
     });
     animation = animerBarre(corps.length);
     const resultat = await envoyerAvecReprises(corps, corps.length);
@@ -646,6 +727,7 @@ function afficherMerci(numero) {
 }
 
 $("b-encore").onclick = () => {
+  etat.refus = 0; etat.snr = ""; etat.qualite = "";
   etat.wav = null;
   etat.flac = null;
   etat.idEnvoi = "";

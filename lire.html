@@ -8,6 +8,11 @@
 <meta name="theme-color" content="#f7f0e2">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ndaygu">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+Adlam:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/ndaygu-plateau.css">
@@ -163,6 +168,25 @@
   .carte:has(#etatEcoute:not(.cache)) .niveau { display: none; }
   @media (max-width: 420px) { .options .aide { display: none; } .options { flex-wrap: nowrap; } }
   #ecranFin:not(.cache) { overflow: auto; min-height: 0; }
+  .q-attention { background: #fbf1dc; color: #7a4f0e; }
+  .fiche-titre { font: 400 23px/1.15 var(--titre); margin: 0 0 4px; }
+  #ecranFiche:not(.cache) { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .fiche-corps { flex: 0 1 auto; min-height: 0; overflow: auto; margin: 0 -4px; padding: 0 4px; }
+  #btnFiche { flex: none; margin-top: 8px; }
+  #ficheErreur { margin: 4px 0 0; padding: 8px 12px; font-size: 14px; }
+  #ecranFiche .info { margin: 0 0 10px; font-size: 14px; }
+  .fiche-champs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-bottom: 10px; }
+  .fiche-champs label { display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; font-weight: 700; color: var(--doux); }
+  .fiche-champs label span { font-weight: 400; }
+  .fiche-champs .large { grid-column: 1 / -1; }
+  .fiche-champs select, .fiche-champs input { width: 100%; min-height: 42px; font: 16px var(--texte); color: var(--encre); background: var(--carte); border: 1.5px solid var(--ligne); border-radius: 12px; padding: 6px 10px; }
+  .fiche-champs select:focus, .fiche-champs input:focus { outline: none; border-color: var(--rouille); }
+  .fiche-champs .manque { border-color: var(--rouge); }
+  .accord { display: flex; gap: 9px; align-items: flex-start; font-size: 14.5px; line-height: 1.4; margin: 0 0 8px; }
+  .accord input { flex: none; margin-top: 2px; }
+  .intro-bas { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin-top: 6px; flex: none; }
+  #astuceIos { flex: none; text-align: center; font-size: 13px; margin: 2px 0 0; }
+  #btnForcer { display: flex; margin: 6px auto 0; font-size: 14px; }
   @media (max-height: 620px) {
     .tete h1 { font-size: 19px; }
     .options .aide { display: none; }
@@ -189,6 +213,24 @@
   </div>
   <button class="btn-ok envoyer-maintenant cache" id="btnEnvoyerMaintenant">Envoyer maintenant</button>
 
+  <!-- Fiche du lecteur : remplie une seule fois -->
+  <div class="carte cache" id="ecranFiche">
+    <div class="fiche-corps">
+    <h2 class="fiche-titre">Avant de commencer</h2>
+    <p class="info">Ces informations aident Ndaygu à comprendre toutes les voix. Votre nom n'est jamais publié.</p>
+    <div class="fiche-champs">
+      <label>Votre âge<select id="ficheAge"><option value="">Choisir…</option><option value="moins_18">Moins de 18 ans</option><option value="18_29">18 à 29 ans</option><option value="30_44">30 à 44 ans</option><option value="45_59">45 à 59 ans</option><option value="60_plus">60 ans et plus</option><option value="non_dit">Je préfère ne pas dire</option></select></label>
+      <label>Vous êtes<select id="ficheGenre"><option value="">Choisir…</option><option value="femme">Une femme</option><option value="homme">Un homme</option><option value="non_dit">Je préfère ne pas dire</option></select></label>
+      <label class="large">Où avez-vous grandi ?<select id="ficheRegion"><option value="">Choisir…</option><option value="moyenne_guinee">Moyenne-Guinée (Fouta-Djallon)</option><option value="basse_guinee">Basse-Guinée</option><option value="haute_guinee">Haute-Guinée</option><option value="guinee_forestiere">Guinée forestière</option><option value="conakry">Conakry</option><option value="autre_pays">Hors de Guinée</option><option value="non_dit">Je préfère ne pas dire</option></select></label>
+      <label class="large"><div>Ville ou village <span>(facultatif)</span></div><input type="text" id="ficheVille" maxlength="60" autocomplete="off"></label>
+    </div>
+    <label class="accord"><input type="checkbox" id="ficheAccord"><span>J'accepte que ma voix et ces informations servent à entraîner Ndaygu, un modèle qui comprend nos langues.</span></label>
+    <label class="accord cache" id="ficheParentBloc"><input type="checkbox" id="ficheParent"><span>Un parent ou un tuteur est d'accord.</span></label>
+    <div class="erreur cache" id="ficheErreur"></div>
+    </div>
+    <button class="gros btn-ok" id="btnFiche">Continuer</button>
+  </div>
+
   <!-- Écran d'accueil -->
   <div class="carte intro" id="ecranIntro">
     <p style="font-size:18px;margin-top:0" id="bonjour"></p>
@@ -201,6 +243,11 @@
       <li>Sans Internet, décochez <b>Envoi automatique</b> : tout reste sur le téléphone. Plus tard, recochez-le, ou utilisez <b>Exporter</b> pour envoyer par WhatsApp.</li>
     </ol>
     <button class="gros btn-ok" id="btnCommencer">Commencer (autoriser le micro)</button>
+    <div class="intro-bas">
+      <button class="lien" id="btnModifierFiche"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>Mes informations</button>
+      <button class="lien cache" id="btnInstaller"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/></svg>Installer sur le téléphone</button>
+    </div>
+    <p class="info cache" id="astuceIos">Pour l'avoir comme une application : touchez Partager, puis « Sur l'écran d'accueil ».</p>
     <div class="erreur cache" id="erreurMicro"></div>
   </div>
 
@@ -249,6 +296,7 @@
           <button class="btn-sec" id="btnRecommencer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5v5h5"/><path d="M4.2 14.5a8 8 0 1 0 1.9-8.2L3.5 9.5"/></svg>Recommencer</button>
           <button class="btn-ok" id="btnValider"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Valider</button>
         </div>
+        <button class="lien cache" id="btnForcer">Valider quand même</button>
       </div>
     </div>
 
@@ -294,10 +342,29 @@
 </div>
 
 <script src="config.js"></script>
+<script src="assets/ndaygu-qualite.js"></script>
 <script>
 "use strict";
-/* Les phrases sont chargées depuis Google Drive grâce au code du lien (?c=...) */
-const CODE = new URLSearchParams(location.search).get("c") || "";
+/* Les phrases sont chargées depuis Google Drive grâce au code du lien (?c=...).
+   Ouverte depuis l'icône du téléphone (sans code), la page reprend le dernier lien utilisé. */
+const CODE = (() => {
+  let c = new URLSearchParams(location.search).get("c") || "";
+  try {
+    if (/^[a-f0-9]{16}$/.test(c)) localStorage.setItem("ndaygu_dernier_lien", c);
+    else {
+      const d = localStorage.getItem("ndaygu_dernier_lien");
+      if (d && /^[a-f0-9]{16}$/.test(d)) { c = d; history.replaceState(null, "", "?c=" + d); }
+    }
+  } catch (e) {}
+  return c;
+})();
+// Application installable : Android propose l'installation, on garde l'invitation pour le bouton.
+let inviteInstallation = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault(); inviteInstallation = e;
+  const b = document.getElementById("btnInstaller"); if (b) b.classList.remove("cache");
+});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 let DATA = null;
 const TAILLE_LOT = 6;
 
@@ -650,6 +717,7 @@ let etat = { corrections: {}, historique: [], envoyes: {}, aRetirer: [] };  // h
 let courant = 0;           // indice (0..N-1) de la phrase affichée
 let enAttente = null;      // { wav: ArrayBuffer, duree, pic } enregistrement non encore validé
 let urlLecteur = null;
+const essais = new Map();  // phrase -> nombre d'enregistrements refusés par le contrôle de qualité
 let N = 0;
 
 let DRIVE = new Set();     // indices des phrases déjà présentes dans le dossier Drive
@@ -737,7 +805,10 @@ async function arreterEnregistrement() {
   const brut = new Float32Array(total); let o = 0; for (const m of morceaux) { brut.set(m, o); o += m.length; }
   morceaux = [];
   const s16 = await reechantillonner(brut, ctx.sampleRate);
-  enAttente = { wav: encoderWav(s16, TAUX_SORTIE), duree: s16.length / TAUX_SORTIE, pic: picRec, satures };
+  const analyse = analyserVoix(s16, TAUX_SORTIE);
+  const verdict = jugerVoix(analyse, texteDe(courant));
+  if (verdict.bloque) essais.set(courant, (essais.get(courant) || 0) + 1);
+  enAttente = { wav: encoderWav(s16, TAUX_SORTIE), duree: s16.length / TAUX_SORTIE, pic: picRec, satures, analyse, verdict };
   montrerEcoute();
 }
 
@@ -745,13 +816,16 @@ function montrerEcoute() {
   if (urlLecteur) URL.revokeObjectURL(urlLecteur);
   urlLecteur = URL.createObjectURL(new Blob([enAttente.wav], { type: "audio/wav" }));
   $("lecteur").src = urlLecteur;
-  const q = $("qualite");
-  let msg = "", bon = false;
-  if (enAttente.duree < 0.5) msg = "Enregistrement trop court. Recommencez.";
-  else if (enAttente.satures > 20) msg = "Son saturé (trop fort). Éloignez un peu le téléphone et recommencez.";
-  else if (enAttente.pic < 0.06) msg = "Voix trop faible. Rapprochez-vous du téléphone et recommencez.";
-  else { msg = "Bon niveau. Écoutez, puis validez."; bon = true; }
-  q.innerHTML = (bon ? ICO.coche : ICO.alerte) + "<span></span>"; q.lastChild.textContent = msg; q.className = "qualite " + (bon ? "q-bon" : "q-mauvais");
+  // Contrôle de qualité : un défaut grave empêche de valider (sauf après 2 essais refusés sur la même phrase).
+  const q = $("qualite"), v = enAttente.verdict;
+  let msg = "Bon enregistrement. Écoutez, puis validez.", classe = "q-bon";
+  if (v && v.bloque) { msg = v.bloque; classe = "q-mauvais"; }
+  else if (v && v.avertit) { msg = v.avertit; classe = "q-attention"; }
+  else if (!v) msg = "Écoutez, puis validez.";
+  q.innerHTML = (classe === "q-bon" ? ICO.coche : ICO.alerte) + "<span></span>"; q.lastChild.textContent = msg; q.className = "qualite " + classe;
+  const bloque = !!(v && v.bloque);
+  $("btnValider").disabled = bloque;
+  $("btnForcer").classList.toggle("cache", !(bloque && (essais.get(courant) || 0) >= 2));
   afficherEtat("ecoute");
 }
 
@@ -816,11 +890,15 @@ async function validerCorrection() {
 
 async function valider() {
   if (!enAttente) return;
+  if (enAttente.verdict && enAttente.verdict.bloque && !enAttente.force) return;
   $("btnValider").disabled = true;
   try {
     let flac = null;
     try { flac = await encoderFlac(new Int16Array(enAttente.wav, 44, (enAttente.wav.byteLength - 44) >> 1), TAUX_SORTIE).arrayBuffer(); } catch (e) { console.error(e); }
-    await stock.put("audio", courant, { wav: enAttente.wav, flac, duree: enAttente.duree });
+    const snr = enAttente.analyse ? enAttente.analyse.snr : enAttente.snr;
+    const qualite = enAttente.force ? "a_verifier" : enAttente.verdict ? (enAttente.verdict.qualite || "") : (enAttente.qualite || "");
+    await stock.put("audio", courant, { wav: enAttente.wav, flac, duree: enAttente.duree, snr, qualite });
+    essais.delete(courant);
     etat.historique = etat.historique.filter((i) => i !== courant);
     etat.historique.push(courant);
     await sauverEtat();
@@ -843,7 +921,7 @@ async function devalider() {
   await sauverEtat();
   synchroniser(false);
   const a = await stock.get("audio", i);
-  enAttente = a ? { wav: a.wav, duree: a.duree, pic: 1, satures: 0 } : null;
+  enAttente = a ? { wav: a.wav, duree: a.duree, pic: 1, satures: 0, snr: a.snr, qualite: a.qualite } : null;
   courant = i;
   rafraichir();
   if (enAttente) { $("qualite").innerHTML = ICO.coche + "<span>Phrase dévalidée. Réécoutez, recommencez ou validez à nouveau.</span>"; $("qualite").className = "qualite q-bon"; }
@@ -963,9 +1041,11 @@ async function synchroniser(tout, force) {
       const lot = liste.slice(0, TAILLE_LOT), items = [];
       for (const i of lot) {
         const a = await stock.get("audio", i); if (!a) continue;
-        items.push({ numero: i + 1, phrase: texteDe(i), corrigee: etat.corrections[i] != null, duree: Math.round(a.duree * 100) / 100, audio: versBase64(await flacDe(a)) });
+        items.push({ numero: i + 1, phrase: texteDe(i), corrigee: etat.corrections[i] != null, duree: Math.round(a.duree * 100) / 100,
+                     snr: a.snr, qualite: a.qualite, audio: versBase64(await flacDe(a)) });
       }
-      const r = await appelScript({ type: "phrases", code: CODE, items });
+      // La fiche part avec chaque lot : elle arrive même si elle a été remplie sans Internet.
+      const r = await appelScript({ type: "phrases", code: CODE, profil: PROFIL || undefined, items });
       for (const i of lot) if (r.recus.includes(i + 1) && etat.historique.includes(i)) { etat.envoyes[i] = true; DRIVE.add(i); }
       await sauverEtat();
       const reste = enAttenteEnvoi();
@@ -1010,12 +1090,41 @@ async function chargerPhrases() {
     throw e;
   }
   if (!j.ok) { const err = new Error(j.erreur || "Lien invalide"); err.bloque = true; throw err; }
+  PROFIL_SERVEUR = j.profil || null;
   if (Array.isArray(j.enregistres)) DRIVE = new Set(j.enregistres.map((n) => n - 1).filter((i) => i >= 0));
   if (cache && cache.phrases) return cache;
   if (!j.phrases) throw new Error("le script Google n'est pas à jour (faites Nouvelle version dans Gérer les déploiements)");
   const d = { locuteur: j.nom, prefixe: j.prefixe, langue: j.langue, phrases: j.phrases };
   await stock.put("kv", "donnees", d);
   return d;
+}
+
+/* ---------------- Fiche du lecteur et accord ---------------- */
+let PROFIL = null, PROFIL_SERVEUR = null;
+function lireProfil() { try { return JSON.parse(localStorage.getItem("ndaygu_profil_" + CODE) || "null"); } catch (e) { return null; } }
+function afficherFiche() {
+  const p = PROFIL || {};
+  $("ficheAge").value = p.age || ""; $("ficheGenre").value = p.genre || ""; $("ficheRegion").value = p.region || "";
+  $("ficheVille").value = p.ville || ""; $("ficheAccord").checked = !!p.consentement; $("ficheParent").checked = !!p.parent;
+  $("ficheParentBloc").classList.toggle("cache", $("ficheAge").value !== "moins_18");
+  $("ficheErreur").classList.add("cache");
+  $("ecranIntro").classList.add("cache"); $("ecranFiche").classList.remove("cache");
+}
+function validerFiche() {
+  const champs = ["ficheAge", "ficheGenre", "ficheRegion"];
+  champs.forEach((id) => $(id).classList.toggle("manque", !$(id).value));
+  let erreur = "";
+  if (champs.some((id) => !$(id).value)) erreur = "Répondez aux trois questions (vous pouvez choisir « Je préfère ne pas dire »).";
+  else if (!$("ficheAccord").checked) erreur = "Cochez la case d'accord pour participer.";
+  else if ($("ficheAge").value === "moins_18" && !$("ficheParent").checked) erreur = "Pour les moins de 18 ans, un parent ou un tuteur doit être d'accord.";
+  if (erreur) { $("ficheErreur").textContent = erreur; $("ficheErreur").classList.remove("cache"); return; }
+  const ancien = PROFIL && PROFIL.consentement;
+  PROFIL = { age: $("ficheAge").value, genre: $("ficheGenre").value, region: $("ficheRegion").value,
+             ville: $("ficheVille").value.replace(/\s+/g, " ").trim().slice(0, 60),
+             parent: $("ficheAge").value === "moins_18" && $("ficheParent").checked, consentement: ancien || new Date().toISOString() };
+  try { localStorage.setItem("ndaygu_profil_" + CODE, JSON.stringify(PROFIL)); } catch (e) {}
+  $("ecranFiche").classList.add("cache"); $("ecranIntro").classList.remove("cache");
+  if (navigator.onLine !== false) appelScript({ type: "phrases", action: "profil", code: CODE, profil: PROFIL }).catch(() => {});
 }
 
 function messageBloquant(html) {
@@ -1045,6 +1154,20 @@ async function init() {
   $("titre").textContent = DATA.locuteur;
   $("bonjour").innerHTML = "Bonjour <b></b>. Vous allez lire <b>" + N + "</b> phrases à voix haute.";
   $("bonjour").querySelector("b").textContent = DATA.locuteur;
+  PROFIL = lireProfil() || PROFIL_SERVEUR;
+  if (PROFIL && !lireProfil()) { try { localStorage.setItem("ndaygu_profil_" + CODE, JSON.stringify(PROFIL)); } catch (e) {} }
+  $("ficheAge").onchange = () => $("ficheParentBloc").classList.toggle("cache", $("ficheAge").value !== "moins_18");
+  $("btnFiche").onclick = validerFiche;
+  $("btnModifierFiche").onclick = afficherFiche;
+  $("btnInstaller").onclick = async () => {
+    if (!inviteInstallation) return;
+    inviteInstallation.prompt();
+    try { await inviteInstallation.userChoice; } catch (e) {}
+    inviteInstallation = null; $("btnInstaller").classList.add("cache");
+  };
+  const estIos = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const installee = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (estIos && !installee) $("astuceIos").classList.remove("cache");
   const e = await stock.get("kv", "etat");
   if (e && e.historique) etat = { corrections: e.corrections || {}, historique: e.historique, envoyes: e.envoyes || {}, aRetirer: e.aRetirer || [] };
   if (!ok) { const p = document.createElement("p"); p.className = "erreur"; p.textContent = "Attention : la sauvegarde sur l'appareil n'est pas disponible (navigation privée ?). Ne fermez pas la page avant la fin des envois."; $("ecranIntro").appendChild(p); }
@@ -1062,8 +1185,10 @@ async function init() {
   }
   rafraichir();
   $("ecranPrincipal").classList.add("cache"); $("ecranFin").classList.add("cache");
+  if (!PROFIL) afficherFiche();
 
   $("btnCommencer").onclick = async () => {
+    if (!PROFIL) return afficherFiche();
     $("erreurMicro").classList.add("cache");
     try { await demarrerMicro(); } catch (err) { afficherErreurMicro(err); return; }
     $("ecranIntro").classList.add("cache");
@@ -1073,6 +1198,7 @@ async function init() {
   $("btnArreter").onclick = arreterEnregistrement;
   $("btnRecommencer").onclick = () => { enAttente = null; $("lecteur").pause(); commencerEnregistrement(); };
   $("btnValider").onclick = valider;
+  $("btnForcer").onclick = () => { if (!enAttente) return; enAttente.force = true; $("btnForcer").classList.add("cache"); valider(); };
   $("btnCorriger").onclick = ouvrirCorrection;
   $("btnAnnulerCorr").onclick = fermerCorrection;
   $("btnOkCorr").onclick = validerCorrection;
