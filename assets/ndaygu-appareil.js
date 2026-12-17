@@ -36,7 +36,7 @@
     return {};
   }
   // Fenêtre « code reçu par e-mail ». Renvoie le code tapé, ou null si la personne annule.
-  function demanderCode(message) {
+  function demanderCode(message, explication) {
     return new Promise((fin) => {
       const fond = document.createElement("div");
       fond.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(40,25,10,.45);display:flex;align-items:center;justify-content:center;padding:16px";
@@ -44,7 +44,7 @@
       boite.style.cssText = "background:var(--carte,#fffaf1);color:var(--encre,#2a1d12);border:1px solid var(--ligne,#e6d5b8);border-radius:22px;padding:22px 20px;width:100%;max-width:360px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5);font:inherit";
       const titre = document.createElement("h3"); titre.textContent = "Code de vérification"; titre.style.cssText = "margin:0 0 8px;font:400 22px/1.15 var(--titre,serif)";
       const texte = document.createElement("p"); texte.style.cssText = "margin:0 0 12px;font-size:15px;color:var(--doux,#6b5a48)";
-      texte.textContent = "Nouvel appareil : un code à 6 chiffres vient d'être envoyé sur votre boîte Gmail (compte du script). Tapez-le ici. Cet appareil ne le demandera plus.";
+      texte.textContent = explication || "Nouvel appareil : un code à 6 chiffres vient d'être envoyé sur votre boîte Gmail (compte du script). Tapez-le ici. Cet appareil ne le demandera plus.";
       const champ = document.createElement("input");
       champ.inputMode = "numeric"; champ.autocomplete = "one-time-code"; champ.maxLength = 6; champ.placeholder = "000000";
       champ.style.cssText = "width:100%;box-sizing:border-box;font:inherit;font-size:26px;letter-spacing:.35em;text-align:center;padding:10px;border:1.5px solid var(--ligne,#e6d5b8);border-radius:14px;background:var(--fond,#f7f0e2);color:inherit";
@@ -94,5 +94,6 @@
     // Ce qui est déjà connu, sans attendre (le lieu seulement s'il est déjà arrivé).
     vite: function () { return pret || appareil(); },
     gestion: gestion,
+    demanderCode: demanderCode,
   };
 })();
