@@ -25,3 +25,10 @@ a{color:var(--rouille2)}
 .tabs a[aria-current=page]{color:#fff;background:var(--rouille);box-shadow:0 8px 18px -10px rgba(143,63,18,.9)}
 .tabs a:not([aria-current]):hover{color:var(--encre)}
 @media (min-width:481px){.tabs a{flex-direction:row;gap:8px;font-size:16px}}
+/* Animations (assets/ndaygu-anim.js) : logo qui roule, vague au toucher */
+.mk{position:relative;z-index:1;will-change:transform}
+.apr-l{position:relative;z-index:2}
+.vague-hote{position:relative;overflow:hidden}
+.vague{position:absolute;border-radius:50%;background:currentColor;opacity:.28;transform:scale(0);pointer-events:none;animation:vague .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes vague{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.vague{display:none}}
